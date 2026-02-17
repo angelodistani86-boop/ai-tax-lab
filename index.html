@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Allenamento 10 km — Angelo 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1c1c28;
+    --accent: #e8ff00;
+    --accent2: #ff4d4d;
+    --accent3: #00d4ff;
+    --text: #f0f0f0;
+    --muted: #6b6b80;
+    --border: rgba(255,255,255,0.07);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(232,255,0,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,255,0,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 50px 40px 35px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .brand-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .brand-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 7vw, 84px);
+    line-height: 0.9;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+  .brand-title span { color: var(--accent); }
+  .header-meta { text-align: right; }
+  .today-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .today-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--accent);
+  }
+  .progress-container {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .progress-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 2px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 2px;
+    transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+  }
+  .progress-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    white-space: nowrap;
+    min-width: 36px;
+    text-align: right;
+  }
+  main {
+    position: relative;
+    z-index: 10;
+    padding: 36px 40px 60px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+  .week-nav { margin-bottom: 36px; }
+  .week-nav-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.28em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .week-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .week-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.12s ease;
+    letter-spacing: 0.06em;
+  }
+  .week-pill:hover { border-color: rgba(232,255,0,0.35); color: var(--accent); }
+  .week-pill.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 500; }
+  .week-pill.has-race { border-color: rgba(255,77,77,0.4); }
+  .week-pill .dot {
+    display: inline-block;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent2);
+    margin-left: 5px;
+    vertical-align: middle;
+    animation: pulse 1.5s infinite;
+  }
+  .week-pill.active .dot { background: #000; animation: none; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .week-header {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+  .week-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .week-info { display: flex; flex-direction: column; gap: 5px; }
+  .week-dates {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .week-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--accent2);
+    text-transform: uppercase;
+  }
+  .week-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent2);
+    animation: pulse 1.5s infinite;
+  }
+  .week-badge.hidden { display: none; }
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 1000px) { .days-grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 680px) {
+    .days-grid { grid-template-columns: repeat(2, 1fr); }
+    main { padding: 24px 20px 50px; }
+    header { padding: 36px 20px 24px; }
+  }
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+    animation: fadeUp 0.35s ease both;
+    min-height: 148px;
+  }
+  .day-card:hover { transform: translateY(-2px); border-color: rgba(232,255,0,0.18); }
+  .day-card.is-today { border-color: var(--accent) !important; box-shadow: 0 0 24px rgba(232,255,0,0.08); }
+  .day-card.is-today::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+  .day-card.is-past { opacity: 0.5; }
+  .day-card.t-riposo   { background: #111117; }
+  .day-card.t-lento    { background: #0e1d28; }
+  .day-card.t-medio    { background: #18102a; }
+  .day-card.t-lungo    { background: #0b1f16; }
+  .day-card.t-rip      { background: #1f0e0e; }
+  .day-card.t-gara     { background: #1c1a08; border-color: rgba(232,255,0,0.3) !important; }
+  .day-card.t-sim      { background: #1a1208; border-color: rgba(220,180,0,0.25) !important; }
+  .day-card.t-cv       { background: #0a1a20; }
+  .day-card.t-misto    { background: #101a10; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .day-card:nth-child(1) { animation-delay: 0.03s; }
+  .day-card:nth-child(2) { animation-delay: 0.07s; }
+  .day-card:nth-child(3) { animation-delay: 0.11s; }
+  .day-card:nth-child(4) { animation-delay: 0.15s; }
+  .day-card:nth-child(5) { animation-delay: 0.19s; }
+  .day-card:nth-child(6) { animation-delay: 0.23s; }
+  .day-card:nth-child(7) { animation-delay: 0.27s; }
+  .day-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .day-date-str {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+  }
+  .today-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 7px;
+    letter-spacing: 0.2em;
+    color: #000;
+    background: var(--accent);
+    padding: 2px 6px;
+    border-radius: 1px;
+    text-transform: uppercase;
+    width: fit-content;
+  }
+  .day-workout {
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--text);
+    flex: 1;
+    margin-top: 2px;
+  }
+  .day-workout.is-rest { color: var(--muted); font-weight: 300; font-style: italic; }
+  .type-chip {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 7.5px;
+    letter-spacing: 0.15em;
+    padding: 2px 7px;
+    border-radius: 1px;
+    text-transform: uppercase;
+    align-self: flex-start;
+    margin-top: auto;
+  }
+  .chip-riposo { background: #222; color: #555; }
+  .chip-lento  { background: rgba(0,212,255,0.12); color: var(--accent3); }
+  .chip-medio  { background: rgba(160,100,255,0.14); color: #b888ff; }
+  .chip-lungo  { background: rgba(0,200,100,0.13); color: #00cc6a; }
+  .chip-rip    { background: rgba(255,77,77,0.13); color: var(--accent2); }
+  .chip-gara   { background: rgba(232,255,0,0.18); color: var(--accent); }
+  .chip-sim    { background: rgba(220,180,0,0.15); color: #ddb800; }
+  .chip-cv     { background: rgba(0,180,255,0.12); color: #00aadd; }
+  .chip-misto  { background: rgba(100,200,100,0.1); color: #7acc7a; }
+  .legend {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+  }
+  .legend-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.28em;
+    color: var(--muted);
+    text-transform: uppercase;
+    width: 100%;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .ldot { width: 8px; height: 8px; border-radius: 1px; flex-shrink: 0; }
+  footer {
+    position: relative;
+    z-index: 10;
+    padding: 22px 40px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  footer p {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+  }
+  .race-countdown {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-sub">Allenamento 10 km · Angelo · MCM Staffetta</div>
+      <div class="brand-title">Piano <span>Angelo</span> 2026</div>
+    </div>
+    <div class="header-meta">
+      <div class="today-label">Oggi</div>
+      <div class="today-date" id="todayDisplay"></div>
+    </div>
+  </div>
+  <div class="progress-container">
+    <div class="progress-label">Avanzamento programma</div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="progress-pct" id="progressPct">0%</div>
+  </div>
+</header>
+
+<main>
+  <div class="week-nav">
+    <div class="week-nav-label">Seleziona settimana</div>
+    <div class="week-pills" id="weekPills"></div>
+  </div>
+
+  <div class="week-header">
+    <div class="week-number" id="weekNum">S1</div>
+    <div class="week-info">
+      <div class="week-dates" id="weekDates"></div>
+      <div class="week-badge hidden" id="currentBadge">Settimana in corso</div>
+    </div>
+  </div>
+
+  <div class="days-grid" id="daysGrid"></div>
+
+  <div class="legend">
+    <div class="legend-title">Legenda</div>
+    <div class="legend-item"><div class="ldot" style="background:#333"></div>Riposo</div>
+    <div class="legend-item"><div class="ldot" style="background:rgba(0,212,255,0.5)"></div>Lento</div>
+    <div class="legend-item"><div class="ldot" style="background:rgba(160,100,255,0.5)"></div>Medio</div>
+    <div class="legend-item"><div class="ldot" style="background:rgba(0,200,100,0.5)"></div>Lungo</div>
+    <div class="legend-item"><div class="ldot" style="background:rgba(255,77,77,0.5)"></div>Ripetute</div>
+    <div class="legend-item"><div class="ldot" style="background:rgba(0,180,255,0.5)"></div>CV</div>
+    <div class="legend-item"><div class="ldot" style="background:rgba(100,200,100,0.4)"></div>Misto</div>
+    <div class="legend-item"><div class="ldot" style="background:rgba(220,180,0,0.6)"></div>Simulazione Gara</div>
+    <div class="legend-item"><div class="ldot" style="background:rgba(232,255,0,0.6)"></div>🏁 GARA</div>
+  </div>
+</main>
+
+<footer>
+  <p>MCM Staffetta 2026 · Piano Allenamento Angelo · 8 Settimane · 16 Feb → 12 Apr</p>
+  <div class="race-countdown" id="countdown"></div>
+</footer>
+
+<script>
+const plan = [
+  // Settimana 1: 16-22 Feb
+  ['2026-02-16','Riposo'],
+  ['2026-02-17','LENTO 12 km'],
+  ['2026-02-18','RIP 4×1,5 km – rec 500 m'],
+  ['2026-02-19','LENTO 10 km'],
+  ['2026-02-20','MEDIO 10 km'],
+  ['2026-02-21','Riposo'],
+  ['2026-02-22','LUNGO 14 km + 2 km CV'],
+  // Settimana 2: 23 Feb - 1 Mar
+  ['2026-02-23','Riposo'],
+  ['2026-02-24','LENTO 12 km'],
+  ['2026-02-25','RIP 3×2 km – rec 500 m'],
+  ['2026-02-26','LENTO 10 km'],
+  ['2026-02-27','MEDIO 12 km'],
+  ['2026-02-28','Riposo'],
+  ['2026-03-01','LENTO 6 km + MEDIO 6 km + CV 3 km'],
+  // Settimana 3: 2-8 Mar
+  ['2026-03-02','Riposo'],
+  ['2026-03-03','LENTO 12 km'],
+  ['2026-03-04','RIP 3×3 km – rec 500 m'],
+  ['2026-03-05','LENTO 8 km'],
+  ['2026-03-06','MEDIO 12 km'],
+  ['2026-03-07','Riposo'],
+  ['2026-03-08','RIP 2×(5 km rec 1 km)'],
+  // Settimana 4: 9-15 Mar
+  ['2026-03-09','Riposo'],
+  ['2026-03-10','LENTO 8 km'],
+  ['2026-03-11','Riposo'],
+  ['2026-03-12','Riposo'],
+  ['2026-03-13','RIP 10×200 m – rec 200 m'],
+  ['2026-03-14','Riposo'],
+  ['2026-03-15','SIMULAZIONE GARA 10 km'],
+  // Settimana 5: 16-22 Mar
+  ['2026-03-16','Riposo'],
+  ['2026-03-17','LENTO 10 km'],
+  ['2026-03-18','RIP 6×1,5 km – rec 500 m'],
+  ['2026-03-19','LENTO 10 km'],
+  ['2026-03-20','MEDIO 10 km'],
+  ['2026-03-21','Riposo'],
+  ['2026-03-22','RIP 5×(1 km RG −10″ + 1 km RG +10″)'],
+  // Settimana 6: 23-29 Mar
+  ['2026-03-23','Riposo'],
+  ['2026-03-24','LENTO 10 km'],
+  ['2026-03-25','RIP 12×400 m – rec 400 m'],
+  ['2026-03-26','Riposo'],
+  ['2026-03-27','LENTO 8 km + 4 km MEDIO'],
+  ['2026-03-28','Riposo'],
+  ['2026-03-29','MEDIO 12 km'],
+  // Settimana 7: 30 Mar - 5 Apr
+  ['2026-03-30','Riposo'],
+  ['2026-03-31','LENTO 10 km'],
+  ['2026-04-01','RIP 4×2 km (RG −10″ + RG +10″ 500 m)'],
+  ['2026-04-02','LENTO 10 km'],
+  ['2026-04-03','LENTO 3 km + MEDIO 3 km + CV 2 km'],
+  ['2026-04-04','Riposo'],
+  ['2026-04-05','CV 6 km'],
+  // Settimana 8: 6-12 Apr (GARA)
+  ['2026-04-06','Riposo'],
+  ['2026-04-07','LENTO 8 km'],
+  ['2026-04-08','RIP 10×400 m – rec 400 m'],
+  ['2026-04-09','Riposo'],
+  ['2026-04-10','LENTO 6 km'],
+  ['2026-04-11','LENTO 5 km'],
+  ['2026-04-12','🏁 GARA 10 KM'],
+];
+
+const weeks = [];
+for (let i = 0; i < plan.length; i += 7) weeks.push(plan.slice(i, i + 7));
+
+const DAYS_FULL = ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+const MONTHS_IT = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+const RACE_DATE = new Date(2026, 3, 12);
+const START_DATE = new Date(2026, 1, 16);
+
+function parseDate(iso) {
+  const [y,m,d] = iso.split('-').map(Number);
+  return new Date(y, m-1, d);
+}
+function fmtDate(d) { return `${d.getDate()} ${MONTHS_IT[d.getMonth()]}`; }
+function getToday() { const t = new Date(); t.setHours(0,0,0,0); return t; }
+
+function getWorkoutType(w) {
+  if (!w) return 'riposo';
+  const u = w.toUpperCase();
+  if (u === 'RIPOSO') return 'riposo';
+  if (u.includes('GARA 10 KM') || u.includes('🏁')) return 'gara';
+  if (u.includes('SIMULAZIONE')) return 'sim';
+  if (u.startsWith('CV')) return 'cv';
+  if (u.startsWith('LENTO') && !u.includes('+')) return 'lento';
+  if (u.startsWith('MEDIO') && !u.includes('+')) return 'medio';
+  if (u.startsWith('LUNGO')) return 'lungo';
+  if (u.startsWith('RIP') && !u.startsWith('RIPOSO')) return 'rip';
+  if (u.includes('+')) return 'misto';
+  return 'lento';
+}
+
+function getChip(type) {
+  return {riposo:'Riposo',lento:'Lento',medio:'Medio',lungo:'Lungo',rip:'Ripetute',
+    gara:'🏁 Gara',sim:'Sim. Gara',cv:'CV',misto:'Misto'}[type] || type;
+}
+
+function getCurrentWeek() {
+  const today = getToday();
+  for (let i = 0; i < weeks.length; i++) {
+    const s = parseDate(weeks[i][0][0]);
+    const e = parseDate(weeks[i][6][0]);
+    if (today >= s && today <= e) return i;
+  }
+  if (today < parseDate(weeks[0][0][0])) return 0;
+  return weeks.length - 1;
+}
+
+let selectedWeek = getCurrentWeek();
+
+function renderPills() {
+  const container = document.getElementById('weekPills');
+  const cur = getCurrentWeek();
+  container.innerHTML = '';
+  weeks.forEach((week, i) => {
+    const isGara = week.some(d => d[1].includes('🏁'));
+    const btn = document.createElement('button');
+    btn.className = 'week-pill'
+      + (i === selectedWeek ? ' active' : '')
+      + (i === cur ? ' current-week' : '')
+      + (isGara ? ' has-race' : '');
+    btn.innerHTML = `S${i+1}${isGara && i !== selectedWeek ? ' 🏁' : ''}${i === cur ? '<span class="dot"></span>' : ''}`;
+    btn.onclick = () => { selectedWeek = i; render(); };
+    container.appendChild(btn);
+  });
+}
+
+function renderWeek() {
+  const today = getToday();
+  const week = weeks[selectedWeek];
+  const cur = getCurrentWeek();
+  const d0 = parseDate(week[0][0]);
+  const d6 = parseDate(week[6][0]);
+
+  document.getElementById('weekNum').textContent = `S${selectedWeek+1}`;
+  document.getElementById('weekDates').textContent = `${fmtDate(d0)} – ${fmtDate(d6)} ${d6.getFullYear()}`;
+
+  const badge = document.getElementById('currentBadge');
+  badge.className = 'week-badge' + (selectedWeek === cur ? '' : ' hidden');
+
+  const grid = document.getElementById('daysGrid');
+  grid.innerHTML = '';
+
+  week.forEach(([iso, workout], di) => {
+    const dayDate = parseDate(iso);
+    const isToday = dayDate.getTime() === today.getTime();
+    const isPast = dayDate < today && !isToday;
+    const type = getWorkoutType(workout);
+    const isRest = type === 'riposo';
+
+    const card = document.createElement('div');
+    card.className = `day-card t-${type}${isToday ? ' is-today' : ''}${isPast ? ' is-past' : ''}`;
+    card.innerHTML = `
+      ${isToday ? '<div class="today-tag">Oggi</div>' : ''}
+      <div class="day-label">${DAYS_FULL[di]}</div>
+      <div class="day-date-str">${fmtDate(dayDate)}</div>
+      <div class="day-workout${isRest ? ' is-rest' : ''}">${workout}</div>
+      <div class="type-chip chip-${type}">${getChip(type)}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderProgress() {
+  const today = getToday();
+  const total = (RACE_DATE - START_DATE) / 86400000;
+  const elapsed = Math.max(0, Math.min(total, (today - START_DATE) / 86400000));
+  const pct = Math.round(elapsed / total * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+function renderCountdown() {
+  const today = getToday();
+  const diff = Math.round((RACE_DATE - today) / 86400000);
+  const el = document.getElementById('countdown');
+  if (diff > 0) el.textContent = `${diff} giorni alla gara`;
+  else if (diff === 0) el.textContent = '🏁 È il giorno della gara!';
+  else el.textContent = 'Gara completata — Forza Angelo!';
+}
+
+function renderTodayDate() {
+  const t = new Date();
+  const days = ['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+  document.getElementById('todayDisplay').textContent =
+    `${days[t.getDay()]} ${t.getDate()} ${MONTHS_IT[t.getMonth()]} ${t.getFullYear()}`;
+}
+
+function render() { renderPills(); renderWeek(); }
+
+render();
+renderProgress();
+renderCountdown();
+renderTodayDate();
+</script>
+</body>
+</html>
